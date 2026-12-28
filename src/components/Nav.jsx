@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import './Nav.css'
 
 const NAV_ITEMS = [
@@ -16,6 +16,26 @@ const NAV_ITEMS = [
 export default function Nav() {
     const [scrolled, setScrolled] = useState(false)
     const [mobileOpen, setMobileOpen] = useState(false)
+
+    const toggle = useRef(null)
+
+    useEffect(() => {
+        if (!mobileOpen) return
+        const desktop = window.matchMedia('(min-width: 769px)')
+        const close = () => setMobileOpen(false)
+        const escape = event => {
+            if (event.key === 'Escape') {
+                close()
+                toggle.current.focus()
+            }
+        }
+        document.addEventListener('keydown', escape)
+        desktop.addEventListener('change', close)
+        return () => {
+            document.removeEventListener('keydown', escape)
+            desktop.removeEventListener('change', close)
+        }
+    }, [mobileOpen])
 
     /* Track scroll position for header style swap */
     useEffect(() => {
@@ -46,7 +66,7 @@ export default function Nav() {
         <nav className={`nav ${scrolled ? 'nav--scrolled' : ''}`} role="navigation" aria-label="Main navigation">
             <div className="container nav__inner">
                 {/* Wordmark */}
-                <a href="#" className="nav__logo" aria-label="Max's Lab home">
+                <a onClick={close} href="#" className="nav__logo" aria-label="Max's Lab home">
                     Max<span>'</span>s Lab
                 </a>
 
@@ -63,7 +83,9 @@ export default function Nav() {
                 <button
                     className={`nav__toggle ${mobileOpen ? 'is-open' : ''}`}
                     onClick={() => setMobileOpen(!mobileOpen)}
-                    aria-label="Toggle menu"
+                    ref={toggle}
+                    aria-controls="mobile-menu"
+                    aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
                     aria-expanded={mobileOpen}
                 >
                     <span />
@@ -80,7 +102,7 @@ export default function Nav() {
             />
 
             {/* Mobile slide-in panel */}
-            <div className={`nav__mobile ${mobileOpen ? 'is-open' : ''}`}>
+            <div id="mobile-menu" inert={!mobileOpen} className={`nav__mobile ${mobileOpen ? 'is-open' : ''}`}>
                 {NAV_ITEMS.map((item) => (
                     <a
                         key={item.href}
