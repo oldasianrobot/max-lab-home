@@ -22,3 +22,9 @@ yarn-error.log*
 
 # Vite
 *.local
+
+# Local AI development artifacts
+/.claude/
+/.claire/
+/.superpowers/
+/docs/superpowers/
